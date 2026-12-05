@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0A1422">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="assets/soe-emblem.png">
+<title>BestMed Tower PV 3D Simulation – SOE ENGINEERING</title>
+<style>
+/* Same family as the SOE plant simulations: control-room glass over a live 3D scene */
+:root{--ink:#0E1A2B;--navy:#253858;--or:#F47920;--panel:rgba(10,20,34,.88);--line:rgba(255,255,255,.14);--txt:#E8EDF3;--mut:#9FB0C4;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0A1422;color:var(--txt);font-family:"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+#c{position:fixed;inset:0;display:block;touch-action:none}
+.top{position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:calc(392px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:8px;z-index:6;pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px;background:var(--panel);padding:8px 14px;border-radius:8px;border:1px solid var(--line);pointer-events:auto;width:max-content;max-width:100%}
+.brand img{height:36px;display:block;background:#fff;border-radius:4px;padding:2px 4px}
+.brand .t{border-left:1px solid var(--line);padding-left:12px;min-width:0}
+.brand .t b{display:block;font-size:15px;letter-spacing:.02em}
+.brand .t span{font-size:11px;color:var(--mut);letter-spacing:.06em}
+.optsw{display:flex!important;gap:4px;margin:4px 0 2px}.optsw button{font-size:11.5px;padding:4px 8px;letter-spacing:0}
+#modes{display:flex;gap:6px;overflow-x:auto;pointer-events:auto;padding-bottom:2px;max-width:100%;scrollbar-width:none}
+#modes::-webkit-scrollbar{display:none}
+#modes button{flex:none;background:var(--panel);font-size:13px;padding:8px 12px}
+#modes button.on,#hud button.on{background:var(--or);color:var(--ink);border-color:var(--or)}
+#side{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:12px;width:370px;background:var(--panel);border:1px solid var(--line);border-radius:8px;z-index:5;overflow:auto;padding:14px 16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#side h3{margin:16px 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--or)}
+#side h3:first-child,.pane h3:first-child{margin-top:0}
+#side p{font-size:12.5px;color:var(--mut);line-height:1.5;margin:6px 0}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px}
+.kv span:nth-child(2n){font-family:Consolas,"IBM Plex Mono",monospace;color:#fff;text-align:right;white-space:nowrap}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit;font-size:12.5px;background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--line);border-radius:5px;padding:7px 8px;cursor:pointer;text-align:left;touch-action:manipulation}
+button:hover{background:rgba(255,255,255,.16)}
+button.on{background:var(--or);color:var(--ink);border-color:var(--or);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:1px}
+label.rng{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 2px}
+label.rng b{color:#fff;font-family:Consolas,monospace;float:right}
+input[type=range]{width:100%;accent-color:var(--or);height:26px;margin:0}
+input[type=number],select{width:100%;background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line);border-radius:5px;padding:8px;font:inherit;font-size:16px}
+.live{background:rgba(244,121,32,.12);border:1px solid rgba(244,121,32,.5);border-radius:6px;padding:10px;margin-top:10px}
+.big{font-size:34px;font-weight:700;color:#fff;line-height:1.1;font-family:Consolas,monospace}.big small{font-size:14px;color:var(--mut);margin-left:6px}
+canvas.ch{width:100%;height:auto;display:block;margin-top:6px;border-radius:4px;background:rgba(0,0,0,.25)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bar{display:grid;grid-template-columns:110px 1fr 58px;gap:6px;align-items:center;font-size:12px;margin:5px 0}.bar div{height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--or)}.bar b{text-align:right;font-family:Consolas,monospace;font-weight:400}
+.scale{height:10px;border-radius:5px;background:linear-gradient(90deg,#2fbf71,#f2c94c,#eb5757);margin:6px 0 2px}.scale+div{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.note{font-size:11.5px;color:var(--mut);border-left:3px solid var(--or);padding:4px 8px;margin:8px 0;line-height:1.45;background:rgba(255,255,255,.03)}
+.tbc{color:#f2c94c;font-size:11px;font-weight:600;margin-left:4px}
+#hud{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:12px;display:flex;gap:6px;z-index:6;right:calc(392px + env(safe-area-inset-right,0px));overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#hud::-webkit-scrollbar{display:none}
+#hud button{background:var(--panel);font-size:12px;flex:none;white-space:nowrap}
+#compass{position:fixed;right:calc(400px + env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));width:64px;height:64px;z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:50%}
+.labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.lbl{position:absolute;transform:translate(-50%,-100%);background:rgba(10,20,34,.82);border:1px solid var(--line);color:#fff;font-size:12px;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.lbl.o{border-color:var(--or)}.lbl.d{background:rgba(244,121,32,.9);color:#0E1A2B;font-weight:600;border:0}
+.chk{display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:8px;color:var(--txt)}
+.chk input{width:18px;height:18px;accent-color:var(--or)}
+#bPanel{display:none;width:100%;margin-bottom:8px;text-align:center;font-weight:600}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#0A1422;z-index:20;font-size:14px;color:var(--mut);text-align:center;padding:20px}
+#load .bar2{width:200px;height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin:14px auto 0;overflow:hidden}#load .bar2 i{display:block;height:100%;width:40%;background:var(--or);animation:ld 1.1s ease-in-out infinite}
+@keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+#toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--or);border-radius:8px;padding:10px 16px;font-size:13px;z-index:30;display:none}
+body.still #side,body.still .top,body.still #hud,body.still #compass,body.still .labels{display:none}
+@media (max-width:900px){
+ .top{right:10px;left:10px;gap:6px}.brand{padding:6px 10px;gap:8px}.brand img{height:28px}.brand .t{padding-left:8px}.brand .t b{font-size:13px}
+ #modes button{font-size:12.5px;padding:8px 11px}
+ #side{top:auto;left:6px;right:6px;width:auto;height:44vh;height:44dvh;bottom:max(6px,env(safe-area-inset-bottom,0px));padding:10px 12px;border-radius:10px}
+ #hud{left:6px;right:6px;bottom:calc(44vh + 12px);bottom:calc(44dvh + 12px + env(safe-area-inset-bottom,0px))}
+ #compass{right:10px;top:auto;bottom:calc(44vh + 56px);bottom:calc(44dvh + 56px + env(safe-area-inset-bottom,0px));width:52px;height:52px}
+ #bPanel{display:block;position:sticky;top:-10px;z-index:2;background:#14243a}
+ #side.min{height:52px;overflow:hidden}
+ #side.min ~ #hud{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+ #side.min ~ #compass{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ .brand .t span{display:none}
+ .brand .t .optsw{display:flex!important}.optsw button{font-size:11px;padding:4px 6px}
+ .lbl{font-size:11px;padding:2px 6px}
+ .big{font-size:28px}
+ button{padding:9px 9px}
+}
+@media (max-width:900px) and (orientation:landscape) and (max-height:500px){
+ #side{left:auto;width:min(360px,48vw);top:max(6px,env(safe-area-inset-top,0px));height:auto;bottom:6px}
+ #hud{right:calc(min(360px,48vw) + 14px);bottom:8px}.top{right:calc(min(360px,48vw) + 14px)}
+ #compass{right:calc(min(360px,48vw) + 14px);bottom:56px}
+ #bPanel{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="labels" id="labels"></div>
+<div id="load"><div>Loading the BestMed Tower 3D model…<div class="bar2"><i></i></div></div></div>
+<div id="toast"></div>
+<div class="top">
+ <div class="brand"><a href="index.html" title="SOE ENGINEERING – back to start"><img id="lgS" alt="SOE ENGINEERING"></a>
+  <div class="t"><b>BestMed Tower rooftop PV – 3D simulation</b><span class="optsw"><button data-opt="A">Option A · facing south</button><button data-opt="B">Option B · facing west</button></span><span id="sub">178 panels · LONGi 650 Wp · 115.7 kWp · 15° tilt · facing 161° · elevated canopy · Gulan St, Erbil</span></div></div>
+ <nav id="modes" aria-label="Simulation modes">
+  <button data-mode="plant" class="on">Sun &amp; power</button><button data-mode="shade">Shading</button><button data-mode="energy">Energy &amp; savings</button>
+  <button data-mode="gen">Generator &amp; backup</button><button data-mode="struct">Structure</button><button data-mode="dust">Dust &amp; cleaning</button><button data-mode="cmp">Compare A / B</button>
+ </nav>
+</div>
+<svg id="compass" viewBox="-32 -32 64 64" aria-label="Compass"><g id="cmpR"><circle r="27" fill="none" stroke="rgba(255,255,255,.25)"/><path d="M0,-25 L6,0 L0,-4 L-6,0Z" fill="#F47920"/><path d="M0,25 L6,0 L0,4 L-6,0Z" fill="#9FB0C4"/><text y="-15" x="0" fill="#fff" font-size="9" text-anchor="middle" font-weight="700" transform="translate(0,-2)">N</text></g></svg>
+
+<aside id="side">
+ <button id="bPanel">Hide panel ▾</button>
+ <section class="pane" data-pane="plant">
+  <h3>Sun &amp; power</h3>
+  <label class="rng" for="day">Date <b id="dayv"></b></label><input id="day" type="range" min="1" max="365" value="172">
+  <label class="rng" for="hour">Local time (UTC+3) <b id="hourv"></b></label><input id="hour" type="range" min="4.5" max="20" step="0.05" value="12">
+  <div class="btns" style="margin-top:8px"><button id="play">▶ Play day</button><button id="d21">21 Dec (shortest day)</button><button id="j21">21 Jun (longest day)</button><button id="m21">21 Mar</button></div>
+  <div class="live">
+   <div class="kv"><span>Sun height / direction</span><span id="sunv">–</span><span>Air / panel temperature</span><span id="tmpv">–</span><span>Sunlight on the panels</span><span id="poav">–</span><span>Panels in shade now</span><span id="shv">–</span></div>
+   <div style="margin-top:6px;font-size:12px;color:var(--mut)">AC power from the panels (hour-by-hour simulation)</div>
+   <div class="big" id="pw">–<small>kW</small></div>
+   <canvas id="chart" class="ch" width="640" height="230"></canvas>
+   <div class="leg" id="leg"></div>
+   <div class="kv" style="margin-top:6px"><span>Energy this day</span><span id="ed">–</span><span>CO₂ avoided this day</span><span id="edq">–</span></div>
+  </div>
+  <h3>System data</h3>
+  <div class="kv"><span>DC capacity</span><span>115.70 kWp</span><span>Panels LONGi 650 Wp</span><span>178</span><span>Panel size</span><span>2382 × 1134 mm</span><span>Tilt / facing</span><span id="facev">–</span>
+   <span id="rowsv1">–</span><span id="rowsv2">–</span><span id="rowsv3">–</span><span id="rowsv4">–</span><span>Lowest / highest panel edge</span><span>2.50 / 3.74 m</span>
+   <span>Inverter (AC) <i class="tbc">TBC</i></span><span>100 kW</span><span>Grid export</span><span>zero export</span><span>Electricity per year</span><span id="eyear">–</span></div>
+  <p>Drag to orbit, two fingers to pan and zoom (right-drag / scroll on a computer). The sun, shadows and power follow the real sun path over BestMed Tower (36.2186° N, 44.0070° E).</p>
+ </section>
+
+ <section class="pane" data-pane="shade" hidden>
+  <h3>Shading – live</h3>
+  <p>Each panel is coloured by the share of its direct sunlight lost to shade at the chosen hour. Calculated in 3D for all 144 half-cells of every panel, three sun positions per hour, every hour of the year, with the bypass-diode layout of the panel (3 diode strings × 2 parallel halves).</p>
+  <label class="rng" for="day2">Date <b id="dayv2"></b></label><input id="day2" type="range" min="1" max="365" value="355">
+  <label class="rng" for="hour2">Local time <b id="hourv2"></b></label><input id="hour2" type="range" min="4.5" max="20" step="0.05" value="9">
+  <div class="btns" style="margin-top:8px"><button id="shLive" class="on">Shade now</button><button id="shYear">Shading over the year</button><button id="play2">▶ Play day</button><button id="shDec">21 Dec, 09:00</button></div>
+  <div class="scale"></div><div><span>in full sun</span><span>half lost</span><span>all direct sun lost</span></div>
+  <div class="live"><div class="kv"><span>Panels with any shade</span><span id="shn">–</span><span>Direct sunlight lost now</span><span id="shp">–</span><span>Sun height / direction</span><span id="sunv2">–</span></div></div>
+  <h3>Yearly shading loss by row</h3>
+  <div id="shBars"></div>
+  <p id="shTxt"></p>
+ </section>
+
+ <section class="pane" data-pane="energy" hidden>
+  <h3>Energy &amp; savings</h3>
+  <label class="rng" for="cons">Building consumption, kWh per month (average) <i class="tbc">set from the bill</i> <b id="consv"></b></label><input id="cons" type="range" min="5000" max="250000" step="1000" value="120000">
+  <label class="rng" for="tar">Electricity price, IQD per kWh (kilowatt-hour) <b id="tarv"></b></label><input id="tar" type="range" min="60" max="400" step="5" value="160">
+  <p style="font-size:11.5px">Electricity is billed per kWh (1 kWh = 1,000 W used for one hour). 160 IQD per kWh is the price used in the BestMed proposal. The panels feed the building only – nothing is exported.</p>
+  <div class="live">
+   <div class="kv"><span>Electricity from the panels / year</span><span id="k1">–</span><span>Per month / day</span><span id="k2">–</span><span>Used by the building</span><span id="k8">–</span><span>Share of the building's electricity</span><span id="k9">–</span><span>Solar not usable (zero export)</span><span id="k10">–</span><span>Grid bill saved per year</span><span id="k3">–</span><span>Saved per month</span><span id="k4">–</span><span>Specific yield</span><span id="k5">–</span><span>Performance ratio</span><span id="k6">–</span><span>CO₂ not emitted</span><span id="k7">–</span></div>
+  </div>
+  <h3>Month by month</h3>
+  <canvas id="mchart" class="ch" width="640" height="240"></canvas>
+  <div class="leg"><span><i style="background:#3987e5"></i>Panels</span><span><i style="background:#F47920"></i>Building consumption</span></div>
+  <h3>25 years</h3>
+  <div class="kv"><span>Electricity in 25 years</span><span id="l1">–</span><span>Bill saved in 25 years (today's tariff)</span><span id="l2">–</span></div>
+  <p>Panel output falls 1 % in year 1 (already in the yearly figure) and 0.35 % a year after (LONGi warranty). Bill saved = solar electricity used by the building × tariff, whenever the grid is on. Diesel saved during grid outages is in <b>Generator &amp; backup</b>.</p>
+ </section>
+
+ <section class="pane" data-pane="gen" hidden>
+  <h3>Generator &amp; backup</h3>
+  <p>When the grid is off, the hospital runs on its diesel generator in the rooftop room. The PV controller lets the panels carry part of the load, but keeps the generator at or above its minimum load (30 %) so it runs safely – the rest of the solar power is held back.</p>
+  <label class="rng" for="out">Generator running, hours per day <b id="outv"></b></label><input id="out" type="range" min="0" max="24" value="10">
+  <label class="rng" for="ost">Generator starts at <b id="ostv"></b></label><input id="ost" type="range" min="0" max="23" value="8">
+  <label class="rng" for="gkva">Generator rating, kVA <b id="gkvav"></b></label><input id="gkva" type="range" min="60" max="1000" step="10" value="500">
+  <label class="rng" for="fuel">Diesel price, IQD per litre <b id="fuelv"></b></label><input id="fuel" type="range" min="200" max="2500" step="25" value="1600">
+  <div class="live">
+   <div class="kv"><span>Generator hours per year</span><span id="g1">–</span><span>Solar share of the load in outages</span><span id="g2">–</span><span>Diesel saved per year</span><span id="g3">–</span><span>Fuel cost saved per year</span><span id="g4">–</span><span>Solar held back (min. load rule)</span><span id="g5">–</span><span>CO₂ from diesel avoided</span><span id="g6">–</span></div>
+   <canvas id="gchart" class="ch" width="640" height="250"></canvas>
+   <div class="leg"><span><i style="background:#3987e5"></i>Solar used</span><span><i style="background:#8a6d3b"></i>Generator</span><span><i style="background:#F47920"></i>Building load</span><span><i style="background:rgba(235,87,87,.6)"></i>Grid off</span></div>
+  </div>
+  <p>Fuel use follows the standard generator curve: 0.08415 L/h for every kW of rating (kVA × 0.8) while it runs, plus about 0.25 L for every kWh it delivers – so every kWh of solar used while the generator runs saves about 0.25 L of diesel (typical 500 kVA diesel set – confirm with the generator datasheet). Load = the consumption set in <b>Energy &amp; savings</b> with a typical clinic day (opening hours, air-conditioning in summer afternoons). Generator running hours, the fuel curve and the PV-generator controller settings must be confirmed on site.</p>
+ </section>
+
+ <section class="pane" data-pane="struct" hidden>
+  <h3>How the system is built</h3>
+  <p>An elevated steel canopy, so people can walk under the panels and the roof stays free for maintenance. All steel members are galvanised square tube 40 × 40 × 2 mm: every frame has three posts (front, middle, rear), a rafter, knee braces and diagonals; four purlins carry the panels at their mounting holes; X-bracing in the end bays. Every post stands on a base plate fixed to the roof slab with four M16 chemical anchors – no concrete. The design may change after the detailed design and structural check.</p>
+  <div class="btns"><button id="xray">Show frames only</button><button id="labelsT" class="on">Labels on</button><button id="bldT">Hide building</button><button id="snap">📷 Save image</button></div>
+  <h3>Views</h3>
+  <div class="btns"><button data-cam="frame">End frame</button><button data-cam="under">Under the canopy</button><button data-cam="rows">All rows</button><button data-cam="room">Generator room</button><button data-cam="side">Side elevation</button><button data-cam="street">Street view</button></div>
+  <h3>Key facts</h3>
+  <div class="kv"><span>Panel tilt / facing</span><span id="facev2">–</span><span>Panels up the slope</span><span>2, portrait</span><span>Gap between panels</span><span>20 mm</span><span>Low / high panel edge</span><span>2.50 / 3.74 m</span><span>Row pitch / clear aisle</span><span>6.74 / 2.12 m</span>
+   <span>All steel members</span><span>tube 40×40×2</span><span>Posts per frame</span><span>3</span><span>Frame spacing</span><span>≤ 2.5 m</span>
+   <span>Frames / posts</span><span id="framesv">–</span><span>Under every post</span><span>base plate + 4 × M16</span><span>Steel members (approx.)</span><span id="steelv">–</span></div>
+  <p class="note">Wind-load / structural check of frames, fixings, foundations and existing roof required before fabrication. Roof and building dimensions are estimates from satellite imagery (TBC by site survey).</p>
+ </section>
+
+ <section class="pane" data-pane="cmp" hidden>
+  <h3>Option A vs option B</h3>
+  <p>Option A: rows face south (161°), along the building front. Option B: rows face west (251°), as in the earlier layout. Both use the same 178 × LONGi 650 Wp panels, 15° tilt and 2.50 m clearance. Switch between them with the buttons at the top.</p>
+  <div class="live"><div class="kv" id="cmpKv"></div><div style="font-size:11px;color:var(--mut);margin-top:4px">values shown as Option A │ Option B</div></div>
+  <h3>Electricity month by month</h3>
+  <canvas id="cchart" class="ch" width="640" height="240"></canvas>
+  <div class="leg"><span><i style="background:#F47920"></i>Option A – south</span><span><i style="background:#3987e5"></i>Option B – west</span></div>
+  <p id="cmpTxt"></p>
+ </section>
+
+ <section class="pane" data-pane="dust" hidden>
+  <h3>Dust &amp; cleaning</h3>
+  <p>Erbil dust settles fastest from May to September. Dust on the glass blocks light; the yearly figures assume cleaning once a month.</p>
+  <label class="rng" for="dd">Days since the last cleaning <b id="ddv"></b></label><input id="dd" type="range" min="0" max="90" value="15">
+  <div class="live"><div class="kv"><span>Dust loss now</span><span id="dl">–</span><span>Electricity lost per day</span><span id="dk">–</span><span>Electricity lost per month</span><span id="dq">–</span><span>Value lost per month</span><span id="dv">–</span></div></div>
+  <div class="btns" style="margin-top:8px"><button id="clean">🚿 Clean the panels</button><button id="dustOff">Hide dust</button></div>
+  <p>Clean early in the morning or in the evening, with soft water and a soft brush (about 1.2 L per panel, 214 L for the whole roof). Never spray the inverter or the generator room. The canopy is 2.5–3.7 m high: use a water-fed pole from the roof, never stand on the panels.</p>
+  <h3>Dust build-up per day (by month)</h3>
+  <div id="dustTab" class="kv"></div>
+ </section>
+</aside>
+
+<div id="hud">
+ <button data-cam="overview" class="on">Overview</button><button data-cam="top">Plan (north up)</button><button data-cam="rows">Rows</button><button data-cam="room">Generator room</button><button data-cam="under">Under canopy</button><button data-cam="street">Street view</button><button data-cam="sunview">From the sun</button><button id="tour">▶ Tour</button><button id="fs">⛶ Full screen</button>
+</div>
+
+<script src="js/three.min.js"></script><script src="js/OrbitControls.js"></script><script src="js/Pass.js"></script><script src="js/CopyShader.js"></script><script src="js/ShaderPass.js"></script><script src="js/MaskPass.js"></script><script src="js/EffectComposer.js"></script><script src="js/RenderPass.js"></script><script src="js/LuminosityHighPassShader.js"></script><script src="js/UnrealBloomPass.js"></script><script src="js/ACESFilmicToneMappingShader.js"></script><script src="js/GammaCorrectionShader.js"></script><script src="js/VignetteShader.js"></script><script src="js/FXAAShader.js"></script><script src="js/Sky.js"></script><script src="js/Lensflare.js"></script>
+<script src="js/bestmed_tex.js"></script><script src="js/bestmed_common.js"></script><script src="js/bestmed_compare.js"></script>
+<script>window.BM_OPT = /(^|[?&])opt=B/i.test(location.search) ? 'B' : 'A'; document.write('<script src="js/bestmed_opt_' + window.BM_OPT + '.js"><\/script>');</script>
+<script src="js/bestmed_app.js"></script>
+</body>
+</html>
